@@ -29,11 +29,12 @@ The application is specifically designed to work offline, making it usable even 
 
 ## 🎯 Objectives
 
-1. 🧬 Detect leaf diseases for major crops:
-   - **Apples**: Black Rot, Cedar Apple Rust, Apple Scab.
+1. 🧬 Detect leaf diseases for three crops:
+   - **Apples**: Black Rot, Cedar Apple Rust.
    - **Potatoes**: Early Blight, Late Blight.
-   - **Tomatoes**: Bacterial Spot, Leaf Mold, Tomato Mosaic Virus.
-   - **Corn**: Northern Corn Leaf Blight, Gray Leaf Spot, Rust.
+   - **Tomatoes**: Bacterial Spot, Leaf Mold.
+
+   Corn, Apple Scab and Tomato Mosaic Virus were planned, but are not part of the models.
 
 2. 📱 Provide a simple and intuitive user interface.
 3. 🚜 Ensure acceptable accuracy for reliable detection in the field.
@@ -47,7 +48,7 @@ The application is specifically designed to work offline, making it usable even 
 - **⚡ Optimized model**: Based on `my_ssd_mobilenet50_v2_fpnlite`, offering an ideal balance between speed and accuracy.
 - **📱 Ergonomic mobile interface**: App designed with Android Studio, compatible with modern smartphones.
 - **🎯 Accuracy and efficiency**:
-  - Accuracy ranging between 66% and 94% across different scenarios.
+  - 88.9 % of 450 test images classified correctly (see Results).
   - Fast processing time enabled by TensorFlow Lite.
 - **🔍 Multi-disease analysis**: Simultaneous identification of multiple diseases for a single crop.
 
@@ -76,6 +77,17 @@ The application is specifically designed to work offline, making it usable even 
   - Rotation.
   - Horizontal flipping.
   - Variable lighting.
+
+---
+
+## 🌐 Web App
+
+```bash
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Choose an example, upload a photo or use the camera. Run the tests with `pytest tests`.
 
 ---
 
@@ -116,11 +128,21 @@ The application is specifically designed to work offline, making it usable even 
 
 ## 📊 Results
 
-### Accuracy by Crop and Scenario
-- **🍎 Apples**: 66-94% depending on the disease.
-- **🥔 Potatoes**: 67-88%.
-- **🍅 Tomatoes**: 75-92%.
-- **🌽 Corn**: Not evaluated due to technical issues.
+### Test set (450 images, 50 per class)
+Measured with `python scripts/evaluate.py`. All three models give the same result:
+
+| Class | Correct |
+|---|---|
+| Apple: Black Rot, Cedar Apple Rust | 100 % |
+| Potato: healthy, Early Blight, Late Blight | 100 % |
+| Tomato: healthy, Bacterial Spot, Leaf Mold | 100 % |
+| **Apple: healthy** | **0 %** |
+| **Total** | **88.9 %** |
+
+The models did not learn healthy apple leaves and often report a disease on them. The images come from the same Kaggle dataset as the training data, all on a plain background, so results on real photos will be lower.
+
+### Scores in the app
+In the test scenarios of the project report, the app showed detection scores of 66-94 % (apple), 67-88 % (potato) and 75-92 % (tomato). These are model scores for single images, not accuracy.
 
 ### ✅ Observed Benefits
 - Good performance for individual leaves in a neutral background.
@@ -130,6 +152,7 @@ The application is specifically designed to work offline, making it usable even 
 
 ## 🚧 Limitations and Challenges
 
+- **🍎 Healthy apple leaves are not recognised**: this class has to be trained again.
 - **📉 Reduced accuracy for multiple leaves in a single image.**
 - **🎨 Background impact**: Performance decreases when image backgrounds are not neutral.
 - **🗂️ Limited dataset volume**: Only 600 images per disease, limiting generalization.
